@@ -73,7 +73,7 @@ Built for phones first (works at 360 px with no horizontal scrolling) and to WCA
 
 ## Pull requests
 
-The app was built as five pull requests, each from its own branch. They are stacked (each builds on the one before), so they are merged in this order:
+The app was built as six pull requests, each from its own branch. PRs 1 to 5 are stacked (each builds on the one before) and were merged in this order; PR 6 is a visual polish on top:
 
 | # | Pull request | Branch | What it adds |
 |---|---|---|---|
@@ -82,6 +82,7 @@ The app was built as five pull requests, each from its own branch. They are stac
 | 3 | [PR #3](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/3) | `feature/p3-order-confirmation` | Placing the order, duplicate protection, confirmation |
 | 4 | [PR #4](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/4) | `feature/p4-orders-list` | Staff orders list with filters, paging and cancel |
 | 5 | [PR #5](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/5) | `feature/p5-mobile-accessibility` | Mobile layout and accessibility |
+| 6 | [PR #6](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/6) | `feature/ui-polish` | Visual polish: themed header, cards, two-column items |
 
 Each PR description follows the same template: Problem, Assumptions, Decisions and trade-offs, How to test.
 
