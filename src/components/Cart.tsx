@@ -117,7 +117,7 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: PlacedOrder) =>
                     aria-label={`Remove ${line.name}`}
                     disabled={locked}
                     onClick={() => remove(line.itemId)}
-                    className="inline-flex min-h-11 items-center px-2 text-base font-medium text-red-800 underline hover:text-red-950 disabled:opacity-40"
+                    className="inline-flex min-h-11 items-center rounded-xl border border-red-300 px-4 text-base font-medium text-red-800 motion-safe:transition hover:bg-red-50 disabled:opacity-40"
                   >
                     Remove
                   </button>

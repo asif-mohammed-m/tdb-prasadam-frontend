@@ -118,26 +118,28 @@ export function ItemsList({ templeId, templeName }: { templeId: string; templeNa
           </button>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {visible.map((item) => {
             const inCart = cart.templeId === templeId ? (cart.lines.find((l) => l.itemId === item.id)?.quantity ?? 0) : 0
             return (
               <li
                 key={item.id}
-                className={`${card} grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 motion-safe:transition hover:border-orange-300 hover:shadow-md`}
+                className={`${card} flex flex-col gap-3 p-4 motion-safe:transition hover:border-orange-300 hover:shadow-md`}
               >
-                <span aria-hidden="true" className={`flex h-11 w-11 items-center justify-center rounded-full text-lg font-bold ${tintFor(item.name)}`}>
-                  {item.name.charAt(0)}
-                </span>
-                <div className="min-w-0">
-                  <span className="font-semibold text-stone-900">{item.name}</span>
-                  {inCart > 0 && (
-                    <p className="mt-0.5">
-                      <span className="inline-block rounded-full bg-green-100 px-2 py-0.5 text-sm font-medium text-green-900">{inCart} in cart</span>
-                    </p>
-                  )}
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-bold ${tintFor(item.name)}`}>
+                    {item.name.charAt(0)}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="font-semibold text-stone-900">{item.name}</span>
+                    {inCart > 0 && (
+                      <p className="mt-0.5">
+                        <span className="inline-block rounded-full bg-green-100 px-2 py-0.5 text-sm font-medium text-green-900">{inCart} in cart</span>
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-col items-end gap-1.5">
+                <div className="mt-auto flex items-center justify-between gap-2">
                   <span className="text-lg font-bold tabular-nums text-stone-900">{formatRupees(item.price)}</span>
                   <button type="button" disabled={locked} onClick={() => addToCart(item)} aria-label={`Add ${item.name} to cart`} className={buttonPrimary}>
                     <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
