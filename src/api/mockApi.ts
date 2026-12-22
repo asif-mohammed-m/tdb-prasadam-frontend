@@ -172,6 +172,7 @@ export function getOrders(query: OrderQuery = {}): Promise<Page<Order>> {
       .filter((o) => !query.templeId || o.templeId === query.templeId)
       .filter((o) => !query.counterId || o.counterId === query.counterId)
       .filter((o) => !query.status || o.status === query.status)
+      .filter((o) => !query.phone || o.phone.includes(query.phone))
       .filter((o) => !query.pickupFrom || o.pickupDate >= query.pickupFrom)
       .filter((o) => !query.pickupTo || o.pickupDate <= query.pickupTo)
       .filter(
