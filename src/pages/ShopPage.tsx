@@ -8,7 +8,7 @@ import { OrderConfirmation } from '../components/OrderConfirmation'
 import { TemplePicker } from '../components/TemplePicker'
 import { formatRupees } from '../lib/format'
 import type { PlacedOrder } from '../lib/placedOrder'
-import { buttonPrimary } from '../lib/ui'
+import { buttonPrimary, card } from '../lib/ui'
 
 export function ShopPage() {
   const [temple, setTemple] = useState<Temple | null>(null)
@@ -35,14 +35,22 @@ export function ShopPage() {
 
   return (
     <>
-    <h1 className="mb-4 text-2xl font-bold text-stone-900">Order prasadam</h1>
+    <div className="mb-5">
+      <h1 className="text-3xl font-bold tracking-tight text-stone-900">Order prasadam</h1>
+      <p className="mt-1 text-stone-700">Choose a temple, pick your prasadam and collect it at the counter on your chosen day.</p>
+    </div>
     <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0 space-y-6">
-        <TemplePicker value={temple?.id ?? ''} onChange={setTemple} />
+        <div className={`${card} p-4`}>
+          <TemplePicker value={temple?.id ?? ''} onChange={setTemple} />
+        </div>
         {temple ? (
           <ItemsList key={temple.id} templeId={temple.id} templeName={temple.name} />
         ) : (
-          <p className="text-stone-700">Choose a temple to see its prasadam items.</p>
+          <div className="rounded-2xl border border-dashed border-orange-300 bg-white/60 p-8 text-center">
+            <p aria-hidden="true" className="text-4xl">🪔</p>
+            <p className="mt-2 text-stone-800">Choose a temple to see its prasadam items.</p>
+          </div>
         )}
       </div>
       <aside className="min-w-0 md:sticky md:top-6 md:self-start">
@@ -54,7 +62,7 @@ export function ShopPage() {
       </aside>
 
       {count > 0 && !placedOrder && !cartInView && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-300 bg-white p-3 md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-orange-200 bg-white/95 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
           <button type="button" onClick={goToCart} className={`${buttonPrimary} w-full`}>
             View cart · {count} {count === 1 ? 'item' : 'items'} · {formatRupees(cartTotal(cart))}
           </button>
