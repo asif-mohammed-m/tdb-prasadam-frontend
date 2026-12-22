@@ -53,6 +53,11 @@ export type CreateOrderRequest = {
   /** YYYY-MM-DD, today or later */
   pickupDate: string
   items: { itemId: string; quantity: number }[]
+  /**
+   * Optional. Sending the same key again returns the order that was already created
+   * instead of creating a duplicate, so a retry after a failure is always safe.
+   */
+  idempotencyKey?: string
 }
 
 export type OrderQuery = {
