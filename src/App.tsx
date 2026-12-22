@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import type { Order, Temple } from './api'
+import type { Temple } from './api'
 import { CartProvider } from './cart/CartProvider'
 import { Cart } from './components/Cart'
 import { ItemsList } from './components/ItemsList'
 import { OrderConfirmation } from './components/OrderConfirmation'
 import { TemplePicker } from './components/TemplePicker'
+import type { PlacedOrder } from './lib/placedOrder'
 
 function Shop() {
   const [temple, setTemple] = useState<Temple | null>(null)
-  const [placedOrder, setPlacedOrder] = useState<Order | null>(null)
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null)
 
   return (
     <div className="min-h-screen bg-orange-50/50">
@@ -25,7 +26,7 @@ function Shop() {
           </div>
           <aside className="md:sticky md:top-6 md:self-start">
             {placedOrder ? (
-              <OrderConfirmation order={placedOrder} onDone={() => setPlacedOrder(null)} />
+              <OrderConfirmation placed={placedOrder} onDone={() => setPlacedOrder(null)} />
             ) : (
               <Cart onOrderPlaced={setPlacedOrder} />
             )}

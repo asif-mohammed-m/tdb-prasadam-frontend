@@ -1,4 +1,4 @@
-import type { Order } from '../api'
+import type { PlacedOrder } from '../lib/placedOrder'
 import { useCart } from '../cart/useCart'
 import { MAX_QUANTITY, cartTotal } from '../cart/cartState'
 import { formatRupees } from '../lib/format'
@@ -7,8 +7,8 @@ import { OrderForm } from './OrderForm'
 const stepBtn =
   'h-8 w-8 rounded-md border border-stone-300 text-lg leading-none text-stone-700 hover:bg-stone-100 disabled:opacity-40 disabled:hover:bg-transparent'
 
-export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void }) {
-  const { cart, dispatch } = useCart()
+export function Cart({ onOrderPlaced }: { onOrderPlaced: (placed: PlacedOrder) => void }) {
+  const { cart, dispatch, locked } = useCart()
 
   return (
     <section aria-label="Cart" className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
@@ -35,7 +35,7 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void 
                       type="button"
                       className={stepBtn}
                       aria-label={`Decrease quantity of ${line.name}`}
-                      disabled={line.quantity <= 1}
+                      disabled={locked || line.quantity <= 1}
                       onClick={() => dispatch({ type: 'setQuantity', itemId: line.itemId, quantity: line.quantity - 1 })}
                     >
                       −
@@ -47,7 +47,7 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void 
                       type="button"
                       className={stepBtn}
                       aria-label={`Increase quantity of ${line.name}`}
-                      disabled={line.quantity >= MAX_QUANTITY}
+                      disabled={locked || line.quantity >= MAX_QUANTITY}
                       onClick={() => dispatch({ type: 'setQuantity', itemId: line.itemId, quantity: line.quantity + 1 })}
                     >
                       +
@@ -56,8 +56,9 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void 
                   <button
                     type="button"
                     aria-label={`Remove ${line.name}`}
+                    disabled={locked}
                     onClick={() => dispatch({ type: 'remove', itemId: line.itemId })}
-                    className="text-sm text-red-700 underline hover:text-red-900"
+                    className="text-sm text-red-700 underline hover:text-red-900 disabled:opacity-40"
                   >
                     Remove
                   </button>

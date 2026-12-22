@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ApiError, createOrder, getCounters, type Order } from '../api'
+import { ApiError, createOrder, getCounters } from '../api'
 import { useCart } from '../cart/useCart'
 import { useAsync } from '../hooks/useAsync'
 import { localToday } from '../lib/date'
+import type { PlacedOrder } from '../lib/placedOrder'
 import { validateOrderForm, type OrderFormErrors, type OrderFormValues } from '../lib/validateOrderForm'
 import { ErrorMessage } from './ErrorMessage'
 
@@ -25,8 +26,10 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   )
 }
 
-export function OrderForm({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void }) {
-  const { cart, dispatch } = useCart()
+const newKey = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
+
+export function OrderForm({ onOrderPlaced }: { onOrderPlaced: (placed: PlacedOrder) => void }) {
+  const { cart, dispatch, setLocked } = useCart()
   const templeId = cart.templeId ?? ''
   const counters = useAsync(() => getCounters(templeId), templeId)
 
@@ -36,6 +39,11 @@ export function OrderForm({ onOrderPlaced }: { onOrderPlaced: (order: Order) => 
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<ApiError | Error | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  // Synchronous guard: state updates are async, so a fast double click could slip past `submitting`.
+  const inFlight = useRef(false)
+  // One idempotency key per distinct order. A retry of the same order reuses it, so even if the
+  // first attempt actually went through, the server returns that order instead of creating another.
+  const attempt = useRef<{ fingerprint: string; key: string } | null>(null)
 
   const errors: OrderFormErrors = validateOrderForm(values)
   const shown = (field: keyof OrderFormValues) => (submitted || touched[field] ? errors[field] : undefined)
@@ -50,28 +58,43 @@ export function OrderForm({ onOrderPlaced }: { onOrderPlaced: (order: Order) => 
 
   async function submit(e?: FormEvent) {
     e?.preventDefault()
+    if (inFlight.current) return // already placing this order: ignore extra clicks / Enter presses
+
     setSubmitted(true)
     const firstInvalid = (Object.keys(errors) as (keyof OrderFormValues)[])[0]
     if (firstInvalid) {
       formRef.current?.querySelector<HTMLElement>(`#${firstInvalid}`)?.focus()
       return
     }
+
+    const payload = {
+      templeId,
+      counterId: values.counterId,
+      customerName: values.customerName.trim(),
+      phone: values.phone,
+      pickupDate: values.pickupDate,
+      items: cart.lines.map((l) => ({ itemId: l.itemId, quantity: l.quantity })),
+    }
+    const fingerprint = JSON.stringify(payload)
+    if (attempt.current?.fingerprint !== fingerprint) attempt.current = { fingerprint, key: newKey() }
+
+    inFlight.current = true
     setSubmitting(true)
+    setLocked(true)
     setSubmitError(null)
     try {
-      const order = await createOrder({
-        templeId,
-        counterId: values.counterId,
-        customerName: values.customerName.trim(),
-        phone: values.phone,
-        pickupDate: values.pickupDate,
-        items: cart.lines.map((l) => ({ itemId: l.itemId, quantity: l.quantity })),
-      })
+      const order = await createOrder({ ...payload, idempotencyKey: attempt.current.key })
+      attempt.current = null
+      const counter = counters.state.status === 'success' ? counters.state.data.find((c) => c.id === order.counterId) : undefined
       dispatch({ type: 'clear' })
-      onOrderPlaced(order)
+      onOrderPlaced({ order, counterName: counter?.name ?? order.counterId, counterLocation: counter?.location ?? '' })
     } catch (err) {
+      // Cart and form values are left exactly as they were so the devotee can try again.
       setSubmitError(err instanceof Error ? err : new Error(String(err)))
+    } finally {
+      inFlight.current = false
       setSubmitting(false)
+      setLocked(false)
     }
   }
 
@@ -152,6 +175,7 @@ export function OrderForm({ onOrderPlaced }: { onOrderPlaced: (order: Order) => 
       <button
         type="submit"
         disabled={submitting}
+        aria-busy={submitting}
         className="w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? 'Placing order…' : 'Place order'}

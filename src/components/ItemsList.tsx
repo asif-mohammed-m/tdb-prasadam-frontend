@@ -9,7 +9,7 @@ import { ErrorMessage } from './ErrorMessage'
 export function ItemsList({ templeId, templeName }: { templeId: string; templeName: string }) {
   const { state, reload } = useAsync(() => getItems(templeId), templeId)
   const [search, setSearch] = useState('')
-  const { cart, dispatch } = useCart()
+  const { cart, dispatch, locked } = useCart()
   const [pending, setPending] = useState<PrasadamItem | null>(null)
   const cartIsOtherTemple = cart.lines.length > 0 && cart.templeId !== templeId
 
@@ -112,9 +112,10 @@ export function ItemsList({ templeId, templeName }: { templeId: string; templeNa
                   <span className="tabular-nums text-stone-700">{formatRupees(item.price)}</span>
                   <button
                     type="button"
+                    disabled={locked}
                     onClick={() => addToCart(item)}
                     aria-label={`Add ${item.name} to cart`}
-                    className="rounded-md bg-orange-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                    className="rounded-md bg-orange-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 disabled:opacity-50"
                   >
                     Add
                   </button>

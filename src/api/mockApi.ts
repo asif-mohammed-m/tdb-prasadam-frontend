@@ -36,6 +36,8 @@ export function getApiConfig(): Readonly<MockApiConfig> {
 
 const db = buildSeed()
 let orderSeq = 1000 + db.orders.length
+/** idempotency key -> the order it created and a fingerprint of the request */
+const idempotency = new Map<string, { fingerprint: string; orderId: string }>()
 
 /** Reset the in-memory database back to the seed data (handy for tests). */
 export function resetMockDb() {
@@ -45,6 +47,7 @@ export function resetMockDb() {
   db.counters = fresh.counters
   db.orders = fresh.orders
   orderSeq = 1000 + fresh.orders.length
+  idempotency.clear()
 }
 
 /* --------------------------------- helpers -------------------------------- */
@@ -99,6 +102,19 @@ export function createOrder(request: CreateOrderRequest): Promise<Order> {
   return call(() => {
     const invalid = (msg: string) => new ApiError('VALIDATION', msg, 400)
 
+    const { idempotencyKey, ...payload } = request
+    const fingerprint = JSON.stringify(payload)
+    if (idempotencyKey) {
+      const previous = idempotency.get(idempotencyKey)
+      if (previous) {
+        if (previous.fingerprint !== fingerprint) {
+          throw new ApiError('CONFLICT', 'This request key was already used for a different order', 409)
+        }
+        const existing = db.orders.find((o) => o.id === previous.orderId)
+        if (existing) return existing // replay: same order, no duplicate
+      }
+    }
+
     requireTemple(request.templeId)
     const counter = db.counters.find((c) => c.id === request.counterId)
     if (!counter || counter.templeId !== request.templeId) {
@@ -142,6 +158,7 @@ export function createOrder(request: CreateOrderRequest): Promise<Order> {
       createdAt: new Date().toISOString(),
     }
     db.orders.push(order)
+    if (idempotencyKey) idempotency.set(idempotencyKey, { fingerprint, orderId: order.id })
     return order
   })
 }
