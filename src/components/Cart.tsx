@@ -1,35 +1,84 @@
-import type { PlacedOrder } from '../lib/placedOrder'
+import { useRef, useState } from 'react'
 import { useCart } from '../cart/useCart'
-import { MAX_QUANTITY, cartTotal } from '../cart/cartState'
+import { MAX_QUANTITY, cartCount, cartTotal, type CartLine } from '../cart/cartState'
 import { formatRupees } from '../lib/format'
+import type { PlacedOrder } from '../lib/placedOrder'
 import { OrderForm } from './OrderForm'
 
 const stepBtn =
-  'h-8 w-8 rounded-md border border-stone-300 text-lg leading-none text-stone-700 hover:bg-stone-100 disabled:opacity-40 disabled:hover:bg-transparent'
+  'h-11 w-11 shrink-0 rounded-lg border border-stone-500 bg-white text-xl leading-none text-stone-900 hover:bg-stone-100 disabled:opacity-40 disabled:hover:bg-white'
 
-export function Cart({ onOrderPlaced }: { onOrderPlaced: (placed: PlacedOrder) => void }) {
-  const { cart, dispatch, locked } = useCart()
+/** A real labelled number field, so quantities can be typed as well as stepped. */
+function QuantityInput({ line, disabled }: { line: CartLine; disabled: boolean }) {
+  const { dispatch } = useCart()
+  const [draft, setDraft] = useState<string | null>(null) // text while typing, null when not editing
+  const id = `qty-${line.itemId}`
+
+  function onChange(value: string) {
+    setDraft(value)
+    const n = Number(value)
+    if (value !== '' && Number.isInteger(n) && n >= 1 && n <= MAX_QUANTITY) {
+      dispatch({ type: 'setQuantity', itemId: line.itemId, quantity: n })
+    }
+  }
 
   return (
-    <section aria-label="Cart" className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-      <h2 className="text-lg font-semibold text-stone-900">Your cart</h2>
+    <>
+      <label htmlFor={id} className="sr-only">
+        Quantity of {line.name}
+      </label>
+      <input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={MAX_QUANTITY}
+        disabled={disabled}
+        value={draft ?? String(line.quantity)}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => setDraft(null)}
+        className="h-11 w-16 rounded-lg border border-stone-500 bg-white px-1 text-center text-base tabular-nums text-stone-900 disabled:bg-stone-100"
+      />
+    </>
+  )
+}
+
+export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: PlacedOrder) => void }) {
+  const { cart, dispatch, locked } = useCart()
+  const heading = useRef<HTMLHeadingElement>(null)
+  const count = cartCount(cart)
+
+  function remove(itemId: string) {
+    dispatch({ type: 'remove', itemId })
+    heading.current?.focus() // the Remove button is about to disappear; keep keyboard focus in the cart
+  }
+
+  return (
+    <section id="cart" aria-label="Cart" className="rounded-xl border border-stone-300 bg-white p-4 shadow-sm">
+      <h2 id="cart-heading" ref={heading} tabIndex={-1} className="text-xl font-semibold text-stone-900 outline-offset-4">
+        Your cart
+      </h2>
+      {/* Announces changes to screen reader users without moving focus */}
+      <p role="status" className="sr-only">
+        {count > 0 ? `Cart updated: ${count} ${count === 1 ? 'item' : 'items'}, total ${formatRupees(cartTotal(cart))}` : 'Cart now empty'}
+      </p>
 
       {cart.lines.length === 0 ? (
-        <p className="mt-2 text-stone-600">Your cart is empty. Add some prasadam to get started.</p>
+        <p className="mt-2 text-stone-700">Your cart is empty. Add some prasadam to get started.</p>
       ) : (
         <>
-          <p className="text-sm text-stone-600">{cart.templeName}</p>
-          <ul className="mt-3 divide-y divide-stone-100">
+          <p className="text-stone-700">{cart.templeName}</p>
+          <ul className="mt-3 divide-y divide-stone-200">
             {cart.lines.map((line) => (
               <li key={line.itemId} className="py-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-medium text-stone-900">{line.name}</p>
-                    <p className="text-sm text-stone-500">{formatRupees(line.unitPrice)} each</p>
+                    <p className="text-sm text-stone-700">{formatRupees(line.unitPrice)} each</p>
                   </div>
                   <p className="font-medium tabular-nums text-stone-900">{formatRupees(line.unitPrice * line.quantity)}</p>
                 </div>
-                <div className="mt-2 flex items-center justify-between">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -38,11 +87,9 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (placed: PlacedOrder) =
                       disabled={locked || line.quantity <= 1}
                       onClick={() => dispatch({ type: 'setQuantity', itemId: line.itemId, quantity: line.quantity - 1 })}
                     >
-                      −
+                      <span aria-hidden="true">−</span>
                     </button>
-                    <span aria-label={`Quantity of ${line.name}`} role="status" className="w-8 text-center tabular-nums">
-                      {line.quantity}
-                    </span>
+                    <QuantityInput line={line} disabled={locked} />
                     <button
                       type="button"
                       className={stepBtn}
@@ -50,15 +97,15 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (placed: PlacedOrder) =
                       disabled={locked || line.quantity >= MAX_QUANTITY}
                       onClick={() => dispatch({ type: 'setQuantity', itemId: line.itemId, quantity: line.quantity + 1 })}
                     >
-                      +
+                      <span aria-hidden="true">+</span>
                     </button>
                   </div>
                   <button
                     type="button"
                     aria-label={`Remove ${line.name}`}
                     disabled={locked}
-                    onClick={() => dispatch({ type: 'remove', itemId: line.itemId })}
-                    className="text-sm text-red-700 underline hover:text-red-900 disabled:opacity-40"
+                    onClick={() => remove(line.itemId)}
+                    className="inline-flex min-h-11 items-center px-2 text-base font-medium text-red-800 underline hover:text-red-950 disabled:opacity-40"
                   >
                     Remove
                   </button>
@@ -67,7 +114,7 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (placed: PlacedOrder) =
             ))}
           </ul>
 
-          <div className="mt-2 flex items-center justify-between border-t border-stone-200 pt-3 text-lg font-semibold text-stone-900">
+          <div className="mt-2 flex items-center justify-between border-t border-stone-300 pt-3 text-lg font-semibold text-stone-900">
             <span>Total</span>
             <span data-testid="cart-total" className="tabular-nums">
               {formatRupees(cartTotal(cart))}

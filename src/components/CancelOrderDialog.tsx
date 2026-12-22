@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ApiError, cancelOrder, type Order } from '../api'
 import { formatRupees } from '../lib/format'
+import { buttonSecondary } from '../lib/ui'
 
 type Props = { order: Order; onClose: () => void; onCancelled: (order: Order) => void }
 
@@ -54,28 +55,28 @@ export function CancelOrderDialog({ order, onClose, onCancelled }: Props) {
 
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4" onKeyDown={onKeyDown}>
-      <div role="dialog" aria-modal="true" aria-labelledby="cancel-title" className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-labelledby="cancel-title" className="max-h-full w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-xl">
         <h2 id="cancel-title" className="text-lg font-semibold text-stone-900">
           Cancel order {order.id}?
         </h2>
-        <p className="mt-2 text-sm text-stone-700">
+        <p className="mt-2 text-stone-800">
           {order.customerName} · {order.phone} · {formatRupees(order.total)}. This can’t be undone.
         </p>
 
         {error && (
-          <p role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800">
+          <p role="alert" className="mt-3 rounded-md border border-red-300 bg-red-50 p-2 text-red-900">
             {error.message}
             {retryable ? ' You can try again.' : ''}
           </p>
         )}
 
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             ref={keepRef}
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-100 disabled:opacity-50"
+            className={buttonSecondary}
           >
             Keep order
           </button>
@@ -83,7 +84,7 @@ export function CancelOrderDialog({ order, onClose, onCancelled }: Props) {
             type="button"
             onClick={confirm}
             disabled={submitting}
-            className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-700 px-4 py-2 text-base font-medium text-white hover:bg-red-800 disabled:opacity-60"
           >
             {submitting ? 'Cancelling…' : error ? 'Try again' : 'Yes, cancel order'}
           </button>
