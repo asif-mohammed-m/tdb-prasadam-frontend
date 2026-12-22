@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { getOrders, type Order, type OrderStatus, type Page } from '../api'
 import { CancelOrderDialog } from '../components/CancelOrderDialog'
@@ -6,6 +6,7 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { useAsync } from '../hooks/useAsync'
 import { isValidIsoDate } from '../lib/date'
 import { formatRupees } from '../lib/format'
+import { buttonSecondary, control, linkButton } from '../lib/ui'
 
 const PAGE_SIZE = 10
 const STATUSES: { value: OrderStatus; label: string }[] = [
@@ -14,13 +15,24 @@ const STATUSES: { value: OrderStatus; label: string }[] = [
   { value: 'CANCELLED', label: 'Cancelled' },
 ]
 const badge: Record<OrderStatus, string> = {
-  PLACED: 'bg-blue-100 text-blue-800',
-  COLLECTED: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-stone-200 text-stone-700',
+  PLACED: 'bg-blue-100 text-blue-900',
+  COLLECTED: 'bg-green-100 text-green-900',
+  CANCELLED: 'bg-stone-200 text-stone-900',
 }
 const labelOf = (s: OrderStatus) => STATUSES.find((x) => x.value === s)!.label
 
-const fieldClass = 'rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900'
+/** One table cell. On phones it shows its own label before the value (CSS-generated). */
+function Cell({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div
+      role="cell"
+      data-label={label}
+      className={`block py-1 before:mr-2 before:text-sm before:font-medium before:text-stone-700 before:content-[attr(data-label)] lg:table-cell lg:px-3 lg:py-2 lg:before:content-none ${label === '' ? 'before:content-none' : ''} ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
 
 export function OrdersPage() {
   const [params, setParams] = useSearchParams()
@@ -98,18 +110,26 @@ export function OrdersPage() {
   const byId = overlay.base === loaded ? overlay.byId : {}
   const rows = loaded?.data.map((o) => byId[o.id] ?? o) ?? []
   const [cancelling, setCancelling] = useState<Order | null>(null)
+  // The Cancel button disappears once an order is cancelled, so move focus to that row instead of losing it.
+  const focusRowId = useRef<string | null>(null)
+  useEffect(() => {
+    if (focusRowId.current) {
+      document.getElementById(`order-row-${focusRowId.current}`)?.focus()
+      focusRowId.current = null
+    }
+  })
 
   const hasFilters = Boolean(status || date || phone)
   const clearFilters = () => setParams(new URLSearchParams())
 
   return (
     <section aria-label="Orders">
-      <h2 className="text-xl font-semibold text-stone-900">Orders</h2>
-      <p className="text-sm text-stone-600">Look up orders when devotees arrive to collect.</p>
+      <h1 className="text-2xl font-bold text-stone-900">Orders</h1>
+      <p className="text-stone-700">Look up orders when devotees arrive to collect.</p>
 
-      <form onSubmit={(e) => e.preventDefault()} className="mt-4 flex flex-wrap items-end gap-3" aria-label="Order filters">
+      <form onSubmit={(e) => e.preventDefault()} className="mt-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end" aria-label="Order filters">
         <div>
-          <label htmlFor="f-phone" className="mb-1 block text-sm font-medium text-stone-700">
+          <label htmlFor="f-phone" className="mb-1 block text-base font-medium text-stone-800">
             Phone number
           </label>
           <input
@@ -120,14 +140,14 @@ export function OrdersPage() {
             placeholder="Search by phone"
             value={phoneInput}
             onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, ''))}
-            className={`${fieldClass} w-48`}
+            className={`${control} sm:w-52`}
           />
         </div>
         <div>
-          <label htmlFor="f-status" className="mb-1 block text-sm font-medium text-stone-700">
+          <label htmlFor="f-status" className="mb-1 block text-base font-medium text-stone-800">
             Status
           </label>
-          <select id="f-status" value={status ?? ''} onChange={(e) => update({ status: e.target.value || undefined })} className={fieldClass}>
+          <select id="f-status" value={status ?? ''} onChange={(e) => update({ status: e.target.value || undefined })} className={`${control} sm:w-44`}>
             <option value="">All statuses</option>
             {STATUSES.map((s) => (
               <option key={s.value} value={s.value}>
@@ -137,17 +157,17 @@ export function OrdersPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="f-date" className="mb-1 block text-sm font-medium text-stone-700">
+          <label htmlFor="f-date" className="mb-1 block text-base font-medium text-stone-800">
             Collection date
           </label>
-          <input id="f-date" type="date" value={date} onChange={(e) => update({ date: e.target.value || undefined })} className={fieldClass} />
+          <input id="f-date" type="date" value={date} onChange={(e) => update({ date: e.target.value || undefined })} className={`${control} sm:w-48`} />
         </div>
         {hasFilters && (
-          <button type="button" onClick={clearFilters} className="pb-2 text-sm font-medium text-orange-700 underline">
+          <button type="button" onClick={clearFilters} className={linkButton}>
             Clear filters
           </button>
         )}
-        <button type="button" onClick={reload} className="ml-auto rounded-md border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">
+        <button type="button" onClick={reload} className={`${buttonSecondary} sm:ml-auto`}>
           Refresh
         </button>
       </form>
@@ -165,71 +185,83 @@ export function OrdersPage() {
             </div>
           </div>
         ) : rows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-stone-300 p-6 text-center text-stone-600">
+          <div className="rounded-lg border border-dashed border-stone-400 p-6 text-center text-stone-700">
             <p>No orders match these filters.</p>
             {hasFilters && (
-              <button type="button" onClick={clearFilters} className="mt-2 text-sm font-medium text-orange-700 underline">
+              <button type="button" onClick={clearFilters} className={`${linkButton} mt-1`}>
                 Clear filters
               </button>
             )}
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-stone-50 text-stone-600">
-                  <tr>
-                    <th scope="col" className="px-3 py-2 font-medium">Order</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Devotee</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Collection date</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Items</th>
-                    <th scope="col" className="px-3 py-2 text-right font-medium">Total</th>
-                    <th scope="col" className="px-3 py-2 font-medium">Status</th>
-                    <th scope="col" className="px-3 py-2"><span className="sr-only">Actions</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-100">
-                  {rows.map((o) => (
-                    <tr key={o.id}>
-                      <td className="whitespace-nowrap px-3 py-2 font-medium text-stone-900">{o.id}</td>
-                      <td className="px-3 py-2">
-                        <div className="text-stone-900">{o.customerName}</div>
-                        <div className="text-xs text-stone-500">{o.phone}</div>
-                      </td>
-                      <td className="px-3 py-2 tabular-nums">{o.pickupDate}</td>
-                      <td className="px-3 py-2 text-stone-700">{o.lines.map((l) => `${l.name} × ${l.quantity}`).join(', ')}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{formatRupees(o.total)}</td>
-                      <td className="px-3 py-2">
-                        <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${badge[o.status]}`}>{labelOf(o.status)}</span>
-                      </td>
-                      <td className="px-3 py-2 text-right">
-                        {o.status === 'PLACED' && (
-                          <button
-                            type="button"
-                            aria-label={`Cancel order ${o.id}`}
-                            onClick={() => setCancelling(o)}
-                            className="text-sm font-medium text-red-700 underline hover:text-red-900"
-                          >
-                            Cancel
-                          </button>
-                        )}
-                      </td>
-                    </tr>
+            {/* On phones each order is a stacked card; from md up it is a normal table. Roles are explicit
+                because changing `display` can strip table semantics in some browsers. */}
+            <div role="table" aria-label="Orders" className="block w-full text-left lg:table lg:overflow-hidden lg:rounded-lg lg:border lg:border-stone-300 lg:bg-white">
+              <div role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group lg:bg-stone-100">
+                <div role="row" className="lg:table-row">
+                  {['Order', 'Devotee', 'Collection date', 'Items', 'Total', 'Status', 'Actions'].map((h) => (
+                    <div key={h} role="columnheader" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-stone-800 lg:table-cell">
+                      {h === 'Actions' ? <span className="sr-only">Actions</span> : h}
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+              </div>
+              <div role="rowgroup" className="block space-y-3 lg:table-row-group lg:space-y-0">
+                {rows.map((o) => (
+                  <div
+                    key={o.id}
+                    id={`order-row-${o.id}`}
+                    tabIndex={-1}
+                    role="row"
+                    className="block rounded-lg border border-stone-300 bg-white p-3 lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:p-0"
+                  >
+                    <Cell label="Order" className="whitespace-nowrap font-semibold text-stone-900">
+                      {o.id}
+                    </Cell>
+                    <Cell label="Devotee" className="lg:min-w-40">
+                      <span className="text-stone-900">{o.customerName}</span>
+                      <span className="block whitespace-nowrap text-sm text-stone-700">{o.phone}</span>
+                    </Cell>
+                    <Cell label="Collection date" className="whitespace-nowrap tabular-nums">
+                      {o.pickupDate}
+                    </Cell>
+                    <Cell label="Items" className="text-stone-800 lg:min-w-64">
+                      {o.lines.map((l) => `${l.name} × ${l.quantity}`).join(', ')}
+                    </Cell>
+                    <Cell label="Total" className="whitespace-nowrap tabular-nums lg:text-right">
+                      {formatRupees(o.total)}
+                    </Cell>
+                    <Cell label="Status" className="whitespace-nowrap">
+                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-medium ${badge[o.status]}`}>{labelOf(o.status)}</span>
+                    </Cell>
+                    <Cell label="" className="whitespace-nowrap lg:text-right">
+                      {o.status === 'PLACED' && (
+                        <button
+                          type="button"
+                          aria-label={`Cancel order ${o.id}`}
+                          onClick={() => setCancelling(o)}
+                          className="inline-flex min-h-11 items-center text-base font-medium text-red-800 underline hover:text-red-950"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </Cell>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <nav aria-label="Pagination" className="mt-3 flex items-center justify-between text-sm text-stone-700">
+            <nav aria-label="Pagination" className="mt-3 flex flex-col gap-3 text-stone-800 sm:flex-row sm:items-center sm:justify-between">
               <p aria-live="polite">
                 Showing {(loaded!.page - 1) * loaded!.pageSize + 1}–{(loaded!.page - 1) * loaded!.pageSize + rows.length} of {loaded!.total} orders
               </p>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => goToPage(loaded!.page - 1)}
                   disabled={loaded!.page <= 1}
-                  className="rounded-md border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100 disabled:opacity-40"
+                  className={buttonSecondary}
                 >
                   Previous
                 </button>
@@ -240,7 +272,7 @@ export function OrdersPage() {
                   type="button"
                   onClick={() => goToPage(loaded!.page + 1)}
                   disabled={loaded!.page >= loaded!.totalPages}
-                  className="rounded-md border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100 disabled:opacity-40"
+                  className={buttonSecondary}
                 >
                   Next
                 </button>
@@ -254,7 +286,10 @@ export function OrdersPage() {
         <CancelOrderDialog
           order={cancelling}
           onClose={() => setCancelling(null)}
-          onCancelled={(updated) => setOverlay({ base: loaded, byId: { ...byId, [updated.id]: updated } })}
+          onCancelled={(updated) => {
+            focusRowId.current = updated.id
+            setOverlay({ base: loaded, byId: { ...byId, [updated.id]: updated } })
+          }}
         />
       )}
     </section>

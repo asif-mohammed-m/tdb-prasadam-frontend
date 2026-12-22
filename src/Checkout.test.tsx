@@ -99,7 +99,7 @@ describe('placing the order', () => {
     // Cart and form are unchanged
     const cart = screen.getByRole('region', { name: 'Cart' })
     expect(within(cart).getByTestId('cart-total')).toHaveTextContent('₹250')
-    expect(within(cart).getByLabelText('Quantity of Aravana Payasam')).toHaveTextContent('2')
+    expect(within(cart).getByLabelText('Quantity of Aravana Payasam')).toHaveValue(2)
     expect(screen.getByLabelText('Name')).toHaveValue('Asha Rao')
     expect(screen.getByLabelText('Phone number')).toHaveValue('9876543210')
     expect(screen.getByLabelText('Collection counter')).toHaveDisplayValue(/Malikappuram/)

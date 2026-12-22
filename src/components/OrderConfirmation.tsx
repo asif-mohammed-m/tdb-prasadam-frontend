@@ -10,13 +10,13 @@ export function OrderConfirmation({ placed, onDone }: { placed: PlacedOrder; onD
   useEffect(() => heading.current?.focus(), [])
 
   return (
-    <section aria-label="Order confirmation" className="rounded-xl border border-green-200 bg-green-50 p-4 text-green-900">
+    <section aria-label="Order confirmation" className="rounded-xl border border-green-300 bg-green-50 p-4 text-green-950">
       <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
         Order placed 🙏
       </h2>
-      <p className="mt-1 text-sm">Thank you, {order.customerName}.</p>
+      <p className="mt-1">Thank you, {order.customerName}.</p>
 
-      <dl className="mt-3 space-y-2 text-sm">
+      <dl className="mt-3 space-y-2">
         <div>
           <dt className="font-medium">Order number</dt>
           <dd className="text-base font-semibold">{order.id}</dd>
@@ -33,7 +33,7 @@ export function OrderConfirmation({ placed, onDone }: { placed: PlacedOrder; onD
         </div>
       </dl>
 
-      <ul className="mt-3 divide-y divide-green-200 border-y border-green-200 text-sm">
+      <ul className="mt-3 divide-y divide-green-300 border-y border-green-300">
         {order.lines.map((l) => (
           <li key={l.itemId} className="flex justify-between py-1.5">
             <span>
@@ -50,7 +50,7 @@ export function OrderConfirmation({ placed, onDone }: { placed: PlacedOrder; onD
         </span>
       </p>
 
-      <button type="button" onClick={onDone} className="mt-4 rounded-md bg-green-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-800">
+      <button type="button" onClick={onDone} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 text-base font-medium text-white hover:bg-green-900">
         Place another order
       </button>
     </section>

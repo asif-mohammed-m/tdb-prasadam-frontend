@@ -71,6 +71,20 @@ src/
 
 Built for phones first (works at 360 px with no horizontal scrolling) and to WCAG 2.2 AA: every field is labelled, errors are announced, everything works with a keyboard, and colours meet contrast requirements.
 
+## Pull requests
+
+The app was built as five pull requests, each from its own branch. They are stacked (each builds on the one before), so they are merged in this order:
+
+| # | Pull request | Branch | What it adds |
+|---|---|---|---|
+| 1 | [PR #1](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/1) | `feature/p1-items-list` | Temple picker and searchable items list |
+| 2 | [PR #2](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/2) | `feature/p2-cart-order-form` | Cart and validated order form |
+| 3 | [PR #3](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/3) | `feature/p3-order-confirmation` | Placing the order, duplicate protection, confirmation |
+| 4 | [PR #4](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/4) | `feature/p4-orders-list` | Staff orders list with filters, paging and cancel |
+| 5 | [PR #5](https://github.com/asif-mohammed-m/tdb-prasadam-frontend/pull/5) | `feature/p5-mobile-accessibility` | Mobile layout and accessibility |
+
+Each PR description follows the same template: Problem, Assumptions, Decisions and trade-offs, How to test.
+
 ## Contributing
 
 Work happens on feature branches and is merged into `main` through pull requests. Do not commit directly to `main`.

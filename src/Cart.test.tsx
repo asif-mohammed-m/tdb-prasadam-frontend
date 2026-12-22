@@ -50,7 +50,7 @@ describe('cart and order form', () => {
 
     await user.click(within(cart).getByRole('button', { name: 'Increase quantity of Aravana Payasam' }))
     await user.click(within(cart).getByRole('button', { name: 'Increase quantity of Aravana Payasam' }))
-    expect(within(cart).getByLabelText('Quantity of Aravana Payasam')).toHaveTextContent('3')
+    expect(within(cart).getByLabelText('Quantity of Aravana Payasam')).toHaveValue(3)
     expect(within(cart).getByTestId('cart-total')).toHaveTextContent('₹300')
 
     await user.click(within(cart).getByRole('button', { name: 'Decrease quantity of Aravana Payasam' }))
@@ -70,7 +70,7 @@ describe('cart and order form', () => {
     render(<App />) // simulates reloading it
     const cart = screen.getByRole('region', { name: 'Cart' })
     expect(within(cart).getByText('Aravana Payasam')).toBeInTheDocument()
-    expect(within(cart).getByLabelText('Quantity of Aravana Payasam')).toHaveTextContent('2')
+    expect(within(cart).getByLabelText('Quantity of Aravana Payasam')).toHaveValue(2)
     expect(within(cart).getByTestId('cart-total')).toHaveTextContent('₹200')
   })
 
@@ -88,7 +88,7 @@ describe('cart and order form', () => {
     ]) {
       const field = screen.getByLabelText(label)
       expect(field).toHaveAttribute('aria-invalid', 'true')
-      expect(field).toHaveAccessibleDescription(message)
+      expect(field).toHaveAccessibleDescription(new RegExp(message))
     }
     expect((await getOrders({ pageSize: 100 })).total).toBe(54)
   })

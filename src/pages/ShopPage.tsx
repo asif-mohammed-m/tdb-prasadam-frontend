@@ -1,32 +1,66 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Temple } from '../api'
+import { useCart } from '../cart/useCart'
+import { cartCount, cartTotal } from '../cart/cartState'
 import { Cart } from '../components/Cart'
 import { ItemsList } from '../components/ItemsList'
 import { OrderConfirmation } from '../components/OrderConfirmation'
 import { TemplePicker } from '../components/TemplePicker'
+import { formatRupees } from '../lib/format'
 import type { PlacedOrder } from '../lib/placedOrder'
+import { buttonPrimary } from '../lib/ui'
 
 export function ShopPage() {
   const [temple, setTemple] = useState<Temple | null>(null)
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null)
+  const { cart } = useCart()
+  const count = cartCount(cart)
+  const [cartInView, setCartInView] = useState(false)
+
+  // The "View cart" bar is only useful while the cart is off screen.
+  useEffect(() => {
+    const el = document.getElementById('cart')
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => setCartInView(entry.isIntersecting), { threshold: 0.15 })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [placedOrder])
+
+  // On phones the cart sits below the items; this jumps there and moves keyboard focus with it.
+  function goToCart() {
+    const heading = document.getElementById('cart-heading')
+    heading?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    heading?.focus({ preventScroll: true })
+  }
 
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_22rem]">
-      <div className="space-y-6">
+    <>
+    <h1 className="mb-4 text-2xl font-bold text-stone-900">Order prasadam</h1>
+    <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0 space-y-6">
         <TemplePicker value={temple?.id ?? ''} onChange={setTemple} />
         {temple ? (
           <ItemsList key={temple.id} templeId={temple.id} templeName={temple.name} />
         ) : (
-          <p className="text-stone-600">Choose a temple to see its prasadam items.</p>
+          <p className="text-stone-700">Choose a temple to see its prasadam items.</p>
         )}
       </div>
-      <aside className="md:sticky md:top-6 md:self-start">
+      <aside className="min-w-0 md:sticky md:top-6 md:self-start">
         {placedOrder ? (
           <OrderConfirmation placed={placedOrder} onDone={() => setPlacedOrder(null)} />
         ) : (
           <Cart onOrderPlaced={setPlacedOrder} />
         )}
       </aside>
+
+      {count > 0 && !placedOrder && !cartInView && (
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-300 bg-white p-3 md:hidden">
+          <button type="button" onClick={goToCart} className={`${buttonPrimary} w-full`}>
+            View cart · {count} {count === 1 ? 'item' : 'items'} · {formatRupees(cartTotal(cart))}
+          </button>
+        </div>
+      )}
     </div>
+    </>
   )
 }
