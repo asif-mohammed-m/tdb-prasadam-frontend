@@ -1,3 +1,4 @@
+import { localToday } from '../lib/date.ts'
 import { buildSeed } from './seed.ts'
 import {
   ApiError,
@@ -72,7 +73,7 @@ function requireTemple(templeId: string): Temple {
   return t
 }
 
-const todayStr = () => new Date().toISOString().slice(0, 10)
+const todayStr = () => localToday()
 
 /* ----------------------------------- API ---------------------------------- */
 

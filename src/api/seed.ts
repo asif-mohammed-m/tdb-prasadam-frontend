@@ -57,7 +57,7 @@ const itemSeed: Record<string, [string, number, boolean][]> = {
   t4: [
     ['Aravana Payasam', 100, true],
     ['Unniyappam', 50, true],
-    ['Appam', 40, true],
+    ['Appam', 50, true],
     ['Ney Payasam', 60, true],
     ['Vibhuti Packet', 10, true],
     ['Panchamritham', 45, true],
