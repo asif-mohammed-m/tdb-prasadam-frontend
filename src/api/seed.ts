@@ -16,6 +16,7 @@ const temples: Temple[] = [
   { id: 't1', name: 'Sri Venkateswara Temple', city: 'Tirupati' },
   { id: 't2', name: 'Meenakshi Amman Temple', city: 'Madurai' },
   { id: 't3', name: 'Siddhivinayak Temple', city: 'Mumbai' },
+  { id: 't4', name: 'Sabarimala Sri Dharmasastha Temple', city: 'Sabarimala' },
 ]
 
 const itemSeed: Record<string, [string, number, boolean][]> = {
@@ -53,6 +54,17 @@ const itemSeed: Record<string, [string, number, boolean][]> = {
     ['Puran Poli', 45, true],
     ['Festival Hamper', 250, false],
   ],
+  t4: [
+    ['Aravana Payasam', 100, true],
+    ['Unniyappam', 50, true],
+    ['Appam', 40, true],
+    ['Ney Payasam', 60, true],
+    ['Vibhuti Packet', 10, true],
+    ['Panchamritham', 45, true],
+    ['Ghee Abhishekam Coupon', 120, true],
+    ['Pushpanjali Prasadam', 30, true],
+    ['Mandala Season Hamper', 300, false],
+  ],
 }
 
 const counterSeed: Record<string, [string, string][]> = {
@@ -68,6 +80,10 @@ const counterSeed: Record<string, [string, string][]> = {
   t3: [
     ['Prabhadevi Counter', 'Main Entrance'],
     ['Annex Counter', 'Parking Annex'],
+  ],
+  t4: [
+    ['Sannidhanam Counter', 'Near Pathinettam Padi'],
+    ['Malikappuram Counter', 'Malikappuram Temple'],
   ],
 }
 

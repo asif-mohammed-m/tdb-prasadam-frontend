@@ -1,31 +1,21 @@
 import { useState } from 'react'
-import './index.css'
-
-type Product = { id: number; name: string; price: number; releaseDate: string }
-
-const products: Product[] = [
-  { id: 1, name: 'Sample Product A', price: 49, releaseDate: '2027-02-01' },
-  { id: 2, name: 'Sample Product B', price: 79, releaseDate: '2027-03-15' },
-]
+import { ItemsList } from './components/ItemsList'
+import { TemplePicker } from './components/TemplePicker'
 
 export default function App() {
-  const [cart, setCart] = useState<Record<number, number>>({})
-  const add = (id: number) => setCart((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }))
-  const total = products.reduce((s, p) => s + p.price * (cart[p.id] ?? 0), 0)
+  const [templeId, setTempleId] = useState('')
 
   return (
-    <main className="container">
-      <h1>Pre-Order</h1>
-      <ul className="products">
-        {products.map((p) => (
-          <li key={p.id}>
-            <h2>{p.name}</h2>
-            <p>${p.price} · ships {p.releaseDate}</p>
-            <button onClick={() => add(p.id)}>Pre-order ({cart[p.id] ?? 0})</button>
-          </li>
-        ))}
-      </ul>
-      <p className="total">Total: ${total}</p>
-    </main>
+    <div className="min-h-screen bg-orange-50/50">
+      <main className="mx-auto max-w-xl space-y-6 px-4 py-8">
+        <h1 className="text-2xl font-bold text-stone-900">Prasadam Pre-Order</h1>
+        <TemplePicker value={templeId} onChange={setTempleId} />
+        {templeId ? (
+          <ItemsList key={templeId} templeId={templeId} />
+        ) : (
+          <p className="text-stone-600">Choose a temple to see its prasadam items.</p>
+        )}
+      </main>
+    </div>
   )
 }
