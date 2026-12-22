@@ -3,10 +3,11 @@ import { useCart } from '../cart/useCart'
 import { MAX_QUANTITY, cartCount, cartTotal, type CartLine } from '../cart/cartState'
 import { formatRupees } from '../lib/format'
 import type { PlacedOrder } from '../lib/placedOrder'
+import { card } from '../lib/ui'
 import { OrderForm } from './OrderForm'
 
 const stepBtn =
-  'h-11 w-11 shrink-0 rounded-lg border border-stone-500 bg-white text-xl leading-none text-stone-900 hover:bg-stone-100 disabled:opacity-40 disabled:hover:bg-white'
+  'h-11 w-11 shrink-0 rounded-xl border border-stone-500 bg-white text-xl leading-none text-stone-900 shadow-sm motion-safe:transition hover:bg-orange-50 disabled:opacity-40 disabled:hover:bg-white'
 
 /** A real labelled number field, so quantities can be typed as well as stepped. */
 function QuantityInput({ line, disabled }: { line: CartLine; disabled: boolean }) {
@@ -37,7 +38,7 @@ function QuantityInput({ line, disabled }: { line: CartLine; disabled: boolean }
         value={draft ?? String(line.quantity)}
         onChange={(e) => onChange(e.target.value)}
         onBlur={() => setDraft(null)}
-        className="h-11 w-16 rounded-lg border border-stone-500 bg-white px-1 text-center text-base tabular-nums text-stone-900 disabled:bg-stone-100"
+        className="h-11 w-16 rounded-xl border border-stone-500 bg-white px-1 text-center text-base tabular-nums text-stone-900 shadow-sm disabled:bg-stone-100"
       />
     </>
   )
@@ -54,20 +55,31 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: PlacedOrder) =>
   }
 
   return (
-    <section id="cart" aria-label="Cart" className="rounded-xl border border-stone-300 bg-white p-4 shadow-sm">
-      <h2 id="cart-heading" ref={heading} tabIndex={-1} className="text-xl font-semibold text-stone-900 outline-offset-4">
-        Your cart
-      </h2>
+    <section id="cart" aria-label="Cart" className={`${card} overflow-hidden`}>
+      <div className="flex items-center justify-between gap-2 border-b border-orange-100 bg-orange-50 px-4 py-3">
+        <h2 id="cart-heading" ref={heading} tabIndex={-1} className="text-xl font-semibold text-stone-900 outline-offset-4">
+          Your cart
+        </h2>
+        {count > 0 && (
+          <span aria-hidden="true" className="rounded-full bg-orange-700 px-2.5 py-0.5 text-sm font-semibold text-white">
+            {count}
+          </span>
+        )}
+      </div>
+      <div className="p-4">
       {/* Announces changes to screen reader users without moving focus */}
       <p role="status" className="sr-only">
         {count > 0 ? `Cart updated: ${count} ${count === 1 ? 'item' : 'items'}, total ${formatRupees(cartTotal(cart))}` : 'Cart now empty'}
       </p>
 
       {cart.lines.length === 0 ? (
-        <p className="mt-2 text-stone-700">Your cart is empty. Add some prasadam to get started.</p>
+        <div className="py-4 text-center">
+          <p aria-hidden="true" className="text-4xl">🛒</p>
+          <p className="mt-2 text-stone-700">Your cart is empty. Add some prasadam to get started.</p>
+        </div>
       ) : (
         <>
-          <p className="text-stone-700">{cart.templeName}</p>
+          <p className="font-medium text-stone-800">{cart.templeName}</p>
           <ul className="mt-3 divide-y divide-stone-200">
             {cart.lines.map((line) => (
               <li key={line.itemId} className="py-3">
@@ -105,7 +117,7 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: PlacedOrder) =>
                     aria-label={`Remove ${line.name}`}
                     disabled={locked}
                     onClick={() => remove(line.itemId)}
-                    className="inline-flex min-h-11 items-center px-2 text-base font-medium text-red-800 underline hover:text-red-950 disabled:opacity-40"
+                    className="inline-flex min-h-11 items-center rounded-xl border border-red-300 px-4 text-base font-medium text-red-800 motion-safe:transition hover:bg-red-50 disabled:opacity-40"
                   >
                     Remove
                   </button>
@@ -114,7 +126,7 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: PlacedOrder) =>
             ))}
           </ul>
 
-          <div className="mt-2 flex items-center justify-between border-t border-stone-300 pt-3 text-lg font-semibold text-stone-900">
+          <div className="mt-2 flex items-center justify-between rounded-xl bg-orange-50 px-3 py-3 text-xl font-bold text-stone-900">
             <span>Total</span>
             <span data-testid="cart-total" className="tabular-nums">
               {formatRupees(cartTotal(cart))}
@@ -124,6 +136,7 @@ export function Cart({ onOrderPlaced }: { onOrderPlaced: (order: PlacedOrder) =>
           <OrderForm onOrderPlaced={onOrderPlaced} />
         </>
       )}
+      </div>
     </section>
   )
 }

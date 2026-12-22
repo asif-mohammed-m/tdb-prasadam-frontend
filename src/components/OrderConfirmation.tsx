@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { formatRupees } from '../lib/format'
+import { card } from '../lib/ui'
 import type { PlacedOrder } from '../lib/placedOrder'
 
 export function OrderConfirmation({ placed, onDone }: { placed: PlacedOrder; onDone: () => void }) {
@@ -10,16 +11,24 @@ export function OrderConfirmation({ placed, onDone }: { placed: PlacedOrder; onD
   useEffect(() => heading.current?.focus(), [])
 
   return (
-    <section aria-label="Order confirmation" className="rounded-xl border border-green-300 bg-green-50 p-4 text-green-950">
-      <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
-        Order placed 🙏
-      </h2>
-      <p className="mt-1">Thank you, {order.customerName}.</p>
+    <section aria-label="Order confirmation" className={`${card} overflow-hidden !border-green-300`}>
+      <div className="bg-green-50 px-4 py-5 text-center text-green-950">
+        <span aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-700 text-white">
+          <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+        </span>
+        <h2 ref={heading} tabIndex={-1} className="mt-3 text-xl font-bold outline-none">
+          Order placed 🙏
+        </h2>
+        <p className="mt-1">Thank you, {order.customerName}.</p>
+      </div>
+      <div className="p-4 text-stone-900">
 
       <dl className="mt-3 space-y-2">
         <div>
           <dt className="font-medium">Order number</dt>
-          <dd className="text-base font-semibold">{order.id}</dd>
+          <dd><span className="inline-block rounded-lg bg-orange-100 px-2.5 py-1 font-mono text-lg font-bold text-orange-950">{order.id}</span></dd>
         </div>
         <div>
           <dt className="font-medium">Collection counter</dt>
@@ -33,7 +42,7 @@ export function OrderConfirmation({ placed, onDone }: { placed: PlacedOrder; onD
         </div>
       </dl>
 
-      <ul className="mt-3 divide-y divide-green-300 border-y border-green-300">
+      <ul className="mt-3 divide-y divide-stone-200 border-y border-stone-200">
         {order.lines.map((l) => (
           <li key={l.itemId} className="flex justify-between py-1.5">
             <span>
@@ -43,16 +52,17 @@ export function OrderConfirmation({ placed, onDone }: { placed: PlacedOrder; onD
           </li>
         ))}
       </ul>
-      <p className="mt-2 flex justify-between text-base font-semibold">
+      <p className="mt-3 flex justify-between text-xl font-bold">
         <span>Total</span>
         <span data-testid="confirmation-total" className="tabular-nums">
           {formatRupees(order.total)}
         </span>
       </p>
 
-      <button type="button" onClick={onDone} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 text-base font-medium text-white hover:bg-green-900">
+      <button type="button" onClick={onDone} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-green-800 px-4 py-2 text-base font-semibold text-white shadow-sm hover:bg-green-900">
         Place another order
       </button>
+      </div>
     </section>
   )
 }

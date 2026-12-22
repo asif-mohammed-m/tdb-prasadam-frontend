@@ -6,7 +6,7 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { useAsync } from '../hooks/useAsync'
 import { isValidIsoDate } from '../lib/date'
 import { formatRupees } from '../lib/format'
-import { buttonSecondary, control, linkButton } from '../lib/ui'
+import { buttonSecondary, card, control, linkButton } from '../lib/ui'
 
 const PAGE_SIZE = 10
 const STATUSES: { value: OrderStatus; label: string }[] = [
@@ -14,10 +14,10 @@ const STATUSES: { value: OrderStatus; label: string }[] = [
   { value: 'COLLECTED', label: 'Collected' },
   { value: 'CANCELLED', label: 'Cancelled' },
 ]
-const badge: Record<OrderStatus, string> = {
-  PLACED: 'bg-blue-100 text-blue-900',
-  COLLECTED: 'bg-green-100 text-green-900',
-  CANCELLED: 'bg-stone-200 text-stone-900',
+const badge: Record<OrderStatus, { pill: string; dot: string }> = {
+  PLACED: { pill: 'bg-blue-100 text-blue-900', dot: 'bg-blue-700' },
+  COLLECTED: { pill: 'bg-green-100 text-green-900', dot: 'bg-green-700' },
+  CANCELLED: { pill: 'bg-stone-200 text-stone-900', dot: 'bg-stone-600' },
 }
 const labelOf = (s: OrderStatus) => STATUSES.find((x) => x.value === s)!.label
 
@@ -124,10 +124,10 @@ export function OrdersPage() {
 
   return (
     <section aria-label="Orders">
-      <h1 className="text-2xl font-bold text-stone-900">Orders</h1>
-      <p className="text-stone-700">Look up orders when devotees arrive to collect.</p>
+      <h1 className="text-3xl font-bold tracking-tight text-stone-900">Orders</h1>
+      <p className="mt-1 text-stone-700">Look up orders when devotees arrive to collect.</p>
 
-      <form onSubmit={(e) => e.preventDefault()} className="mt-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end" aria-label="Order filters">
+      <form onSubmit={(e) => e.preventDefault()} className={`${card} mt-4 grid gap-3 p-4 sm:flex sm:flex-wrap sm:items-end`} aria-label="Order filters">
         <div>
           <label htmlFor="f-phone" className="mb-1 block text-base font-medium text-stone-800">
             Phone number
@@ -197,11 +197,11 @@ export function OrdersPage() {
           <>
             {/* On phones each order is a stacked card; from md up it is a normal table. Roles are explicit
                 because changing `display` can strip table semantics in some browsers. */}
-            <div role="table" aria-label="Orders" className="block w-full text-left lg:table lg:overflow-hidden lg:rounded-lg lg:border lg:border-stone-300 lg:bg-white">
-              <div role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group lg:bg-stone-100">
+            <div role="table" aria-label="Orders" className={`${card} block w-full border-0 bg-transparent text-left shadow-none lg:table lg:overflow-hidden lg:border lg:bg-white lg:shadow-sm`}>
+              <div role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group lg:bg-orange-50">
                 <div role="row" className="lg:table-row">
                   {['Order', 'Devotee', 'Collection date', 'Items', 'Total', 'Status', 'Actions'].map((h) => (
-                    <div key={h} role="columnheader" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-stone-800 lg:table-cell">
+                    <div key={h} role="columnheader" className="whitespace-nowrap px-3 py-3 text-sm font-semibold uppercase tracking-wide text-stone-800 lg:table-cell">
                       {h === 'Actions' ? <span className="sr-only">Actions</span> : h}
                     </div>
                   ))}
@@ -214,7 +214,7 @@ export function OrdersPage() {
                     id={`order-row-${o.id}`}
                     tabIndex={-1}
                     role="row"
-                    className="block rounded-lg border border-stone-300 bg-white p-3 lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:p-0"
+                    className={`${card} block p-3 motion-safe:transition lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:border-orange-100 lg:shadow-none lg:hover:bg-orange-50/60 lg:p-0`}
                   >
                     <Cell label="Order" className="whitespace-nowrap font-semibold text-stone-900">
                       {o.id}
@@ -233,7 +233,10 @@ export function OrdersPage() {
                       {formatRupees(o.total)}
                     </Cell>
                     <Cell label="Status" className="whitespace-nowrap">
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-medium ${badge[o.status]}`}>{labelOf(o.status)}</span>
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium ${badge[o.status].pill}`}>
+                        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${badge[o.status].dot}`} />
+                        {labelOf(o.status)}
+                      </span>
                     </Cell>
                     <Cell label="" className="whitespace-nowrap lg:text-right">
                       {o.status === 'PLACED' && (
@@ -241,7 +244,7 @@ export function OrdersPage() {
                           type="button"
                           aria-label={`Cancel order ${o.id}`}
                           onClick={() => setCancelling(o)}
-                          className="inline-flex min-h-11 items-center text-base font-medium text-red-800 underline hover:text-red-950"
+                          className="inline-flex min-h-11 items-center rounded-xl border border-red-300 px-4 text-base font-medium text-red-800 motion-safe:transition hover:bg-red-50"
                         >
                           Cancel
                         </button>
