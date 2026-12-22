@@ -12,6 +12,7 @@ const TITLES: Record<string, string> = { '/': 'Order prasadam', '/orders': 'Staf
 function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
+  const width = pathname === '/orders' ? 'max-w-6xl' : 'max-w-5xl' // wide table needs room
   const firstRender = useRef(true)
 
   // Each screen gets its own title, and after navigating focus moves to the new content
@@ -32,7 +33,7 @@ function Layout({ children }: { children: ReactNode }) {
         Skip to main content
       </button>
       <header className="border-b border-orange-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className={`mx-auto flex ${width} flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between`}>
           <p className="text-xl font-bold text-stone-900">Prasadam Pre-Order</p>
           <nav aria-label="Main" className="flex flex-wrap gap-2">
             <NavLink to="/" end className={navClass}>
@@ -44,7 +45,7 @@ function Layout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main ref={main} tabIndex={-1} className="mx-auto max-w-5xl px-4 pb-28 pt-6 outline-none md:pb-10">
+      <main ref={main} tabIndex={-1} className={`mx-auto ${width} px-4 pb-28 pt-6 outline-none md:pb-10`}>
         {children}
       </main>
     </div>

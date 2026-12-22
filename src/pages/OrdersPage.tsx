@@ -27,7 +27,7 @@ function Cell({ label, className = '', children }: { label: string; className?: 
     <div
       role="cell"
       data-label={label}
-      className={`block py-1 before:mr-2 before:text-sm before:font-medium before:text-stone-700 before:content-[attr(data-label)] md:table-cell md:px-3 md:py-2 md:before:content-none ${label === '' ? 'before:content-none' : ''} ${className}`}
+      className={`block py-1 before:mr-2 before:text-sm before:font-medium before:text-stone-700 before:content-[attr(data-label)] lg:table-cell lg:px-3 lg:py-2 lg:before:content-none ${label === '' ? 'before:content-none' : ''} ${className}`}
     >
       {children}
     </div>
@@ -197,45 +197,45 @@ export function OrdersPage() {
           <>
             {/* On phones each order is a stacked card; from md up it is a normal table. Roles are explicit
                 because changing `display` can strip table semantics in some browsers. */}
-            <div role="table" aria-label="Orders" className="block w-full text-left md:table md:overflow-hidden md:rounded-lg md:border md:border-stone-300 md:bg-white">
-              <div role="rowgroup" className="sr-only md:not-sr-only md:table-header-group md:bg-stone-100">
-                <div role="row" className="md:table-row">
+            <div role="table" aria-label="Orders" className="block w-full text-left lg:table lg:overflow-hidden lg:rounded-lg lg:border lg:border-stone-300 lg:bg-white">
+              <div role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group lg:bg-stone-100">
+                <div role="row" className="lg:table-row">
                   {['Order', 'Devotee', 'Collection date', 'Items', 'Total', 'Status', 'Actions'].map((h) => (
-                    <div key={h} role="columnheader" className="px-3 py-2 text-sm font-semibold text-stone-800 md:table-cell">
+                    <div key={h} role="columnheader" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-stone-800 lg:table-cell">
                       {h === 'Actions' ? <span className="sr-only">Actions</span> : h}
                     </div>
                   ))}
                 </div>
               </div>
-              <div role="rowgroup" className="block space-y-3 md:table-row-group md:space-y-0">
+              <div role="rowgroup" className="block space-y-3 lg:table-row-group lg:space-y-0">
                 {rows.map((o) => (
                   <div
                     key={o.id}
                     id={`order-row-${o.id}`}
                     tabIndex={-1}
                     role="row"
-                    className="block rounded-lg border border-stone-300 bg-white p-3 md:table-row md:rounded-none md:border-0 md:border-t md:p-0"
+                    className="block rounded-lg border border-stone-300 bg-white p-3 lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:p-0"
                   >
                     <Cell label="Order" className="whitespace-nowrap font-semibold text-stone-900">
                       {o.id}
                     </Cell>
-                    <Cell label="Devotee">
+                    <Cell label="Devotee" className="lg:min-w-40">
                       <span className="text-stone-900">{o.customerName}</span>
-                      <span className="block text-sm text-stone-700">{o.phone}</span>
+                      <span className="block whitespace-nowrap text-sm text-stone-700">{o.phone}</span>
                     </Cell>
-                    <Cell label="Collection date" className="tabular-nums">
+                    <Cell label="Collection date" className="whitespace-nowrap tabular-nums">
                       {o.pickupDate}
                     </Cell>
-                    <Cell label="Items" className="text-stone-800">
+                    <Cell label="Items" className="text-stone-800 lg:min-w-64">
                       {o.lines.map((l) => `${l.name} × ${l.quantity}`).join(', ')}
                     </Cell>
-                    <Cell label="Total" className="tabular-nums md:text-right">
+                    <Cell label="Total" className="whitespace-nowrap tabular-nums lg:text-right">
                       {formatRupees(o.total)}
                     </Cell>
-                    <Cell label="Status">
+                    <Cell label="Status" className="whitespace-nowrap">
                       <span className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-medium ${badge[o.status]}`}>{labelOf(o.status)}</span>
                     </Cell>
-                    <Cell label="" className="md:text-right">
+                    <Cell label="" className="whitespace-nowrap lg:text-right">
                       {o.status === 'PLACED' && (
                         <button
                           type="button"
