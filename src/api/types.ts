@@ -66,6 +66,8 @@ export type OrderQuery = {
   status?: OrderStatus
   /** Matches customer name, phone or order id (case-insensitive) */
   search?: string
+  /** Partial match on the phone number (digits only) */
+  phone?: string
   /** Pickup date range, inclusive, YYYY-MM-DD */
   pickupFrom?: string
   pickupTo?: string
